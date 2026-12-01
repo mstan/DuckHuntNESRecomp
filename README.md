@@ -64,15 +64,10 @@ Requires Visual Studio 2022 and CMake 3.20+.
 git clone https://github.com/mstan/DuckHuntNESRecomp
 cd DuckHuntNESRecomp
 
-# Windows
-setup.bat
-
-# Linux / macOS
-chmod +x setup.sh && ./setup.sh
+git submodule update --init --recursive
 ```
 
-This initializes the pinned [nesrecomp](https://github.com/mstan/nesrecomp)
-submodule and links the Nestopia oracle core.
+This fetches the pinned [nesrecomp](https://github.com/mstan/nesrecomp) and recomp-ui submodules.
 
 Then build:
 
@@ -88,8 +83,6 @@ Place your `Duck Hunt (World).nes` ROM in the build directory or select it at ru
 This is a **static recompiler**, not an emulator. The original 6502 machine code is translated to C at build time, then compiled to native x64. The NES PPU, APU, and mapper are simulated by the runner library.
 
 - `game.toml` — recompiler configuration
-- `extras.c` — game-specific hooks (Zapper init, debug server)
-- `generated/` — auto-generated C code (do not edit manually)
 - `nesrecomp/` — framework submodule (recompiler + runner)
 
 ## Known Limitations
@@ -126,10 +119,8 @@ components retain their own licenses.
 Default cycle controls: arrows move, Z is A, X is B, Enter is Start and
 Backslash is Select. Escape opens the menu, Tab fast-forwards, and F8/F9
 save/load the cycle state. Use Controls to remap inputs in `config.ini`.
-Older `keybinds.ini` and F5/F6/F7 instructions below apply to the legacy host.
 
-This branch defaults to the cycle CPU backend. The existing legacy build is
-available with `-DNESRECOMP_BACKEND=legacy`. Initialize the pinned engine and
+The game builds on the engine's cycle backend. Initialize the pinned engine and
 recomp-ui submodules, then build from your original ROM:
 
 ```powershell
@@ -151,8 +142,8 @@ choices are imported without changing the legacy file. The crosshair is a
 presentation overlay and cannot count as light detected by the gun.
 
 F8 saves and F9 loads the cycle slot under `saves/*.cycstate`. These states
-include trigger, aim and sensor history. Legacy `.state` files belong to the
-legacy backend; retain them for that build.
+include trigger, aim and sensor history. `.state` files from the removed
+legacy backend do not load.
 
 Validation on this branch: 1,800-frame native/interpreter parity at all four
 CPU/PPU clock alignments, exact save-state continuation, independent TriCNES
@@ -164,5 +155,4 @@ has been performed.
 
 Cycle Windows builds use `tools/build.ps1 -Rom <original-ROM>`. Create a ROM-free
 ZIP with `tools/make_release.ps1 -Rom <original-ROM>`; `-SkipBuild -BuildDir
-build-cycle` packages an existing production cycle build. Legacy C remains
-available through explicit CMake selection.
+build-cycle` packages an existing production cycle build.
